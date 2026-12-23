@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSubject(subject) {
+      return subject in [
+        'History',
+        'Economics',
+        'Biology',
+        'Physics',
+        'Chemistry',
+        'Mathematics',
+        'Geography',
+        'Computer Science',
+        'Political Science',
+        'Sociology',
+        'Business Studies',
+        'English'
+      ];
+    }
+
+    function isValidClassLevel(classLevel) {
+      return classLevel in [
+        'Class 5',
+        'Class 6',
+        'Class 7',
+        'Class 8',
+        'Class 9',
+        'Class 10',
+        'Class 11',
+        'Class 12'
+      ];
+    }
+
+    function isValidOptionalEmail(data) {
+      return !('email' in data)
+        || (data.email is string && data.email.size() >= 0 && data.email.size() <= 160);
+    }
+
+    function isValidOptionalPhotoURL(data) {
+      return !('photoURL' in data)
+        || (data.photoURL is string && data.photoURL.size() >= 0 && data.photoURL.size() <= 500);
+    }
+
+    function isValidOptionalQuizScore(data) {
+      return !('lastQuizScore' in data)
+        || data.lastQuizScore == null
+        || (data.lastQuizScore is number && data.lastQuizScore >= 0 && data.lastQuizScore <= 3);
+    }
+
+    function isValidOptionalVideoJob(data) {
+      return !('videoJob' in data)
+        || data.videoJob == null
+        || data.videoJob is map;
+    }
+
+    function isValidOptionalVideoWatched(data) {
+      return !('videoWatched' in data)
+        || data.videoWatched is bool;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && isValidOptionalEmail(data)
+        && isValidOptionalPhotoURL(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudySession(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'topic',
+          'studentDoubt',
+          'subject',
+          'classLevel',
+          'summary',
+          'explanationSteps',
+          'keyTerms',
+          'keyTakeaways',
+          'videoPlan',
+          'flashcards',
+          'quiz',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'topic',
+          'studentDoubt',
+          'subject',
+          'classLevel',
+          'summary',
+          'explanationSteps',
+          'keyTerms',
+          'analogy',
+          'realWorldExample',
+          'keyTakeaways',
+          'videoPlan',
+          'videoJob',
+          'videoWatched',
+          'flashcards',
+          'quiz',
+          'lastQuizScore',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.topic is string
+        && data.topic.size() >= 1
+        && data.topic.size() <= 160
+        && data.studentDoubt is string
+        && data.studentDoubt.size() >= 1
+        && data.studentDoubt.size() <= 2000
+        && isValidSubject(data.subject)
+        && isValidClassLevel(data.classLevel)
+        && data.summary is string
+        && data.summary.size() >= 1
+        && data.summary.size() <= 2000
+        && data.explanationSteps is list
+        && data.explanationSteps.size() >= 1
+        && data.explanationSteps.size() <= 10
+        && data.keyTerms is list
+        && data.keyTerms.size() >= 1
+        && data.keyTerms.size() <= 12
+        && data.keyTakeaways is list
+        && data.keyTakeaways.size() == 3
+        && data.videoPlan is map
+        && isValidOptionalVideoJob(data)
+        && isValidOptionalVideoWatched(data)
+        && data.flashcards is list
+        && data.flashcards.size() >= 4
+        && data.flashcards.size() <= 10
+        && data.quiz is list
+        && data.quiz.size() == 3
+        && isValidOptionalQuizScore(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+
+      match /studySessions/{sessionId} {
+        allow get: if isValidId(userId)
+          && isValidId(sessionId)
+          && isOwner(userId);
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isOwner(userId)
+          && isValidStudySession(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['lastQuizScore', 'flashcards', 'videoWatched', 'updatedAt']);
+        allow delete: if isValidId(userId)
+          && isValidId(sessionId)
+          && isOwner(userId);
+      }
+    }
+  }
+}

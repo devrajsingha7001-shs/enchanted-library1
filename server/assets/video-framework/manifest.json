@@ -1,0 +1,78 @@
+{
+  "frameworkId": "hybrid-2d-cartoon-explainer",
+  "frameworkName": "Hybrid 2D Cartoon Educational Explainer",
+  "version": "1.0.0",
+  "defaultDurationSeconds": {
+    "min": 45,
+    "max": 90,
+    "recommended": 68
+  },
+  "voice": {
+    "engine": "gemini-3.8-flash-lite-tts",
+    "language": "en-IN",
+    "accent": "Indian-English",
+    "persona": "Energetic young study buddy",
+    "voiceName": "Puck",
+    "stylePrompt": "Energetic, upbeat, warm young Indian-English study buddy explaining a Class 11-12 concept clearly, naturally, and encouragingly—crisp pronunciation, friendly peer-tutor rhythm, never robotic or childish.",
+    "browserFallbackLang": "en-IN"
+  },
+  "styleRules": [
+    "Colourful, expressive 2D cartoon characters with consistent ink outlines and proportions across every scene",
+    "Simple, visually attractive, subject-adaptive backgrounds with subtle halftone texture",
+    "Animated academic demonstrations tailored to each concept instead of generic slides",
+    "Comic-style transitions (halftone wipe, diagonal slice, panel pop, zoom burst)",
+    "Highlight important definitions, keywords, formulas, and diagrams clearly",
+    "Friendly Indian-English AI narration synced with clean subtitles",
+    "Real-life everyday examples to make abstract concepts intuitive",
+    "Focused academic clarity—avoid childish visuals, excessive effects, or unnecessary decoration"
+  ],
+  "characters": {
+    "host": {
+      "id": "aarav_buddy",
+      "name": "Aarav",
+      "role": "Young Indian-English study buddy narrator",
+      "moods": ["explaining", "excited", "thinking", "celebrating", "curious"]
+    },
+    "sidekick": {
+      "id": "mini_bookie",
+      "name": "Bookie",
+      "role": "Floating green-eyed robot study companion",
+      "eyeGlow": "#2EE86E"
+    }
+  },
+  "visualTypes": [
+    "concept_flow",
+    "formula_spotlight",
+    "comparison_scale",
+    "cycle_loop",
+    "chart_bars",
+    "real_life_example",
+    "timeline"
+  ],
+  "transitionStyles": [
+    "halftone_wipe",
+    "diagonal_slice",
+    "panel_pop",
+    "zoom_burst"
+  ],
+  "subjectThemes": {
+    "Physics": { "bgTop": "#E8F1FC", "bgBottom": "#F9FAFE", "primary": "#1D4ED8", "accent": "#F59E0B", "ink": "#172033", "motif": "grid" },
+    "Mathematics": { "bgTop": "#EDF0FA", "bgBottom": "#FAFBFD", "primary": "#3730A3", "accent": "#E11D48", "ink": "#172033", "motif": "grid" },
+    "Biology": { "bgTop": "#E9F6EE", "bgBottom": "#FBFDF9", "primary": "#15803D", "accent": "#F97316", "ink": "#16261E", "motif": "leaf" },
+    "Chemistry": { "bgTop": "#E6F7F7", "bgBottom": "#FAFEFE", "primary": "#0F766E", "accent": "#F43F5E", "ink": "#152527", "motif": "lab" },
+    "History": { "bgTop": "#F8EFE2", "bgBottom": "#FDF9F3", "primary": "#9A3412", "accent": "#0F766E", "ink": "#291E16", "motif": "parchment" },
+    "Political Science": { "bgTop": "#F6EDE8", "bgBottom": "#FCFAF8", "primary": "#7C2D12", "accent": "#1D4ED8", "ink": "#241B19", "motif": "pillar" },
+    "Sociology": { "bgTop": "#F4ECF7", "bgBottom": "#FCFAFD", "primary": "#7E22CE", "accent": "#EA580C", "ink": "#22182B", "motif": "dots" },
+    "Economics": { "bgTop": "#EAF5F0", "bgBottom": "#F9FCFA", "primary": "#047857", "accent": "#D97706", "ink": "#15241F", "motif": "chart" },
+    "Business Studies": { "bgTop": "#EEF3F9", "bgBottom": "#FAFBFD", "primary": "#0F4C81", "accent": "#D97706", "ink": "#17202E", "motif": "chart" },
+    "Geography": { "bgTop": "#E6F4F7", "bgBottom": "#F9FCFC", "primary": "#0369A1", "accent": "#CA8A04", "ink": "#14242E", "motif": "topo" },
+    "Computer Science": { "bgTop": "#E8ECFA", "bgBottom": "#F7F8FD", "primary": "#4338CA", "accent": "#059669", "ink": "#15192B", "motif": "circuit" },
+    "English": { "bgTop": "#F9F1E7", "bgBottom": "#FEFBF7", "primary": "#6B21A8", "accent": "#B45309", "ink": "#261B21", "motif": "lines" }
+  },
+  "assetSlots": {
+    "backgrounds": "Drop custom background images (.png, .jpg, .svg, .webp) into server/assets/video-framework/backgrounds/",
+    "characters": "Drop custom character sprites (.png, .svg, .webp) into server/assets/video-framework/characters/",
+    "props": "Drop reusable academic icons/props (.png, .svg, .webp) into server/assets/video-framework/props/",
+    "frameworks": "Drop storyboard/prompt frameworks (.json, .md, .txt) into server/assets/video-framework/frameworks/"
+  }
+}

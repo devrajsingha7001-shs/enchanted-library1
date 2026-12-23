@@ -1,0 +1,326 @@
+# North Bengal AI Hackathon Archive: Curved Tape Shelf over Freight Footage (exact build prompt)
+
+Build ONE standalone HTML file (no other files, no JS framework, no libraries). Output only the complete HTML file.
+
+## 1. What it is
+
+A single-screen archive for the North Bengal AI Hackathon 2026, built from two references:
+- Background: an aerial freight-train video covers the whole screen, with a light tint and vignette.
+- Main interaction: a curved shelf of VHS-style tapes. Spines get smaller, darker and more tightly packed toward both edges, about 11 per side. They sit lower as they go back, like a shelf bent into a shallow bowl. The tape at the centre is turned 90 degrees in 3D so its cover faces you.
+
+There are 12 tapes. Eight come from the hackathon and LearnMate AI content. Four are the textbooks the LearnMate AI helper is built for: **Biology, Geography, History and Economics**.
+
+Everything runs on one requestAnimationFrame loop plus the Web Animations API. Reveals are mask slides, clips or scales; there are no opacity fades in the UI. No page scroll.
+
+## 2. Deliverable rules
+
+- One .html file. All CSS in one <style>, all JS in one <script>.
+- The only external requests allowed: the video URL below (as <video src> and as <link rel="preload" as="video" type="video/mp4">) and Google Fonts.
+- All tape art is generated in JavaScript as inline SVG. No image files, no data-URI images.
+- html lang="en". Viewport: width=device-width, initial-scale=1, viewport-fit=cover.
+- Title: North Bengal AI Hackathon 2026.
+- Respect safe-area insets on every element fixed to a screen edge.
+
+### Video (exact URL)
+https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261005_115944_095d91d4-030f-4e82-b42b-a388c0816d24.mp4
+
+`<video class="bg" autoplay muted loop playsinline disablepictureinpicture aria-label="Aerial view of a container freight train crossing black coal terrain">`
+CSS: position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; background:#0a0b0c. CSS must never animate the video.
+
+### Fallback train (required)
+Some hosts block outside media. Draw an inline SVG (viewBox 0 0 1000 1000, preserveAspectRatio xMidYMid slice) placed AFTER the video, hidden by adding class `vid-on` to <html> on the video's `playing` event:
+- dark #0b0c0d ground plus a feTurbulence speckle rect at opacity .5
+- two rails: vertical lines at x=476 and x=524, stroke #2b2d30, width 3
+- a column of 14 cars: rect x=468, width 64, height 150, y=-400+i*158, fills cycling ['#6e3a2e','#2b3f66','#66655c','#80622a','#35554a'] at opacity .78, plus a centre line at x=500 (white, opacity .08)
+- the car group scrolls translateY 0 to -790px, 22s linear infinite (790 = 5 cars, so the loop is seamless). Disabled under prefers-reduced-motion.
+
+## 3. Fonts (Google Fonts link)
+
+`https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Newsreader:ital,wght@0,400;1,400&family=Oswald:wght@500;700&display=swap`
+
+- Display: "Oswald",Impact,"Arial Narrow",sans-serif. Used for cover titles, spine titles, caption title, detail title, giant halftone words.
+- Sans: "Inter Tight","Helvetica Neue",Arial,system-ui,sans-serif. All labels, rows, years.
+- Serif: "Newsreader",Georgia,serif. Detail summary and italic credit.
+- `.lbl`: Sans 600, 10.5px, line-height 1, letter-spacing .14em, uppercase.
+- Body: antialiased, user-select none, overflow hidden, margin 0.
+
+## 4. Tokens
+
+```css
+:root{
+  --paper:#ECE8E0; --sheet:#F3F0EA; --ink:#141414; --cream:#F7F5EF;
+  --mute:rgba(247,245,239,.64);
+  --cobalt:#1F3FB0; --verm:#D6523A; --yellow:#F2C230; --night:#0a0b0c;
+  --moss:#3F6B52; --sand:#D8C9A6; --navy:#16286E; --burnt:#A63A27;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --H:min(47vh,33vw);   /* tape height; min(68vw,40svh) on phones */
+  --cy:41%;             /* shelf centre line; 43% on phones */
+  --ws:calc(var(--H) * 142 / 840);   /* spine width */
+  --d:calc(var(--H) * 474 / 900);    /* cover width */
+  color-scheme:dark;
+}
+```
+This is a single dark look by choice (the video decides it). Set background and every colour explicitly. The detail sheet is the only light surface (--sheet).
+
+## 5. Background layers (z 0)
+
+1. Video, then the fallback SVG (section 2).
+2. `.tint` (pointer-events none), linear-gradient to bottom of rgba(0,0,0,a): .118 0%, .092 11%, .083 20%, .079 29%, .014 37.5%, .016 46%, .043 55%, .058 64%, .062 73%, .080 81%, .090 90%, .095 100%.
+3. `.vig`: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.5) 100%), then linear-gradient(to bottom, transparent 55%, rgba(0,0,0,.42) 100%).
+
+## 6. Halftone words (z 1, decorative, aria-hidden)
+
+Two fixed vertical words, `writing-mode:vertical-rl`, Display 700, size min(19vh,12.5vw), line-height 1.02, letter-spacing .02em, uppercase, transparent text with `background-clip:text` over `radial-gradient(circle at 50% 50%, rgba(247,245,239,.55) 0 36%, transparent 40%)` at 3x3px plus a flat rgba(247,245,239,.10) wash.
+- "NORTH" at left 2.4vw, top 13vh.
+- "BENGAL" at right 2.4vw, top 9vh.
+
+## 7. Layout (desktop; everything fixed)
+
+1. **Top bar** z 30, height 76px plus top inset, side padding max(36px, inset), flex space-between, cream.
+   - Left (.lbl): "NORTH BENGAL AI HACKATHON", a 40x1px cream line (opacity .7), "2026". 16px gaps.
+   - Right (.lbl, 34px gaps), three buttons that jump the shelf: "PROBLEMS" (tape 1), "LEARNMATE" (tape 5), "TEXTBOOKS" (tape 6), "ROADMAP" (tape 11). Hover colour yellow. Hidden on phones.
+2. **Floor shadow** z 2: centred at top calc(--cy + H*.47), width min(96vw, H*3.6), height H*.26, radial-gradient(50% 50% at 50% 40%, rgba(0,0,0,.55), rgba(0,0,0,.22) 55%, transparent 72%).
+3. **Shelf** z 10: full width, top calc(--cy - H/2 - 50px), height H+100px, perspective 1400px at 50% 50%, touch-action pan-y. Inside: a zero-size `.stage3` at the centre with transform-style preserve-3d.
+   - Each **tape**: zero-size, preserve-3d, will-change transform, with two faces of height H, top -H/2, radius 2px, overflow hidden, backface-visibility hidden.
+     - Spine face `.sp`: width --ws, left -ws/2, `translateZ(d/2)`.
+     - Cover face `.cv`: width --d, left -d/2, `rotateY(90deg) translateZ(ws/2)`, box-shadow 0 34px 60px -30px rgba(0,0,0,.75).
+   - Each face has an `::after` black overlay whose opacity is `--shade`. The inline SVG in each face fills it (width/height 100%, pointer-events none).
+4. **Play ring** z 12: fixed 42px circle, 1px vermilion border, rgba(236,232,224,.86) fill, 12px vermilion triangle. Position left = W/2 - d/2 - 6, top = shelfCentreY + .36H. Scale 0 to 1 as the shelf settles. Click opens the detail.
+5. **Caption** z 11, pointer-events none, centred at top calc(--cy + H/2 + 4.2vh), width min(80vw,640px), 10px gap. Each line sits in an overflow-hidden mask (grid, children stacked in one cell):
+   - Title: Display 700, clamp(28px,3.4vw,46px), line-height 1.08, uppercase, cream.
+   - Subtitle: Sans 600, 9.5px, letter-spacing .24em, uppercase, vermilion.
+   - Rule: 18x1px cream, opacity .7.
+   - Meta: Sans 500, 10.5px, letter-spacing .08em, uppercase, --mute.
+   - The caption has aria-live polite.
+6. **Arrows**: two 44px buttons on the title's line at 50% plus or minus min(19vw,250px). 24x12 SVG, 1.2px cream stroke (path `M6 1L1 6l5 5M1 6h23`, mirrored for next). Hover stroke yellow.
+7. **Ruler** z 12: left/right max(36px, inset), bottom 64px plus inset, height 40px, cursor pointer.
+   - 1px cream line at 12px, opacity .75.
+   - 12 major ticks (13px tall, opacity .75), evenly spaced from 0% to 100%; 3 minor ticks (7px, opacity .4) between each pair.
+   - Labels 22px below, Sans 500 9.5px, letter-spacing .1em, uppercase, --mute; the active one is cream. First label left-aligned, last right-aligned, the rest centred.
+   - A 9px vermilion dot rides the line. Clicking converts x to the nearest tape and glides there by the shortest way round.
+   - Labels in order: Overview, PS 01, PS 02, PS 03, PS 04, LearnMate, Biology, Geography, History, Economics, Pipeline, Roadmap.
+8. **Footer** z 30, left/right as the ruler, bottom 24px plus inset, .lbl, --mute: "INSPIRIA KNOWLEDGE CAMPUS" left, "FLUTTER SILIGURI" right.
+9. **Cursor** (only when `(pointer:fine)`, native cursor hidden): 58px, z 100, follows with `1 - e^(-16dt)` smoothing.
+   - 1.5px cream ring (32px), 6px cream dot, hidden white label "OPEN" over a 7px "DETAILS".
+   - `.open` (over the settled cover): ring scales 1.75 and fills vermilion, dot hides, label pops in.
+   - `.spine` (over other tapes): ring .72.
+   - `.btn` (over buttons, links, ruler): ring .55, no dot.
+   - While the detail sheet is open the ring and dot turn ink so they show on paper.
+
+## 8. Content data
+
+Keep content separate from visuals in the code: `EVENT`, `PROBLEMS[4]`, `TEXTBOOKS[4]`, `BUILD[3]`, then a `VIS[12]` array of visual records merged into one `ITEMS[12]` array.
+
+### EVENT
+- name: North Bengal AI Hackathon 2026
+- organiser: Inspiria Knowledge Campus \u2013 School of Computing
+- partner: Flutter Siliguri
+
+### Shelf order (12 tapes)
+
+| # | Label | Caption title | Subtitle | Meta line |
+|---|---|---|---|---|
+| 0 | Overview | AI Hackathon 2026 | North Bengal / Four problems | 2026 \u00B7 Overview |
+| 1 | PS 01 | Pocket-Money Roaster | Chatbot / Spending / Savings | PS 01 \u00B7 Money \u00B7 Chatbot |
+| 2 | PS 02 | Textbook Helper | Web app / Rap / Cheat sheet / Quiz | PS 02 \u00B7 Study \u00B7 Web app \u00B7 Chosen |
+| 3 | PS 03 | WhatsApp Quiz | Web quiz / Real or fake | PS 03 \u00B7 Misinformation \u00B7 Quiz |
+| 4 | PS 04 | Weekend Hangout Picker | Web app / Mood / Budget | PS 04 \u00B7 Food and hangouts \u00B7 Web app |
+| 5 | LearnMate | LearnMate AI | AI teacher / PS 02 build | Build \u00B7 Textbook helper |
+| 6 | Biology | Biology | Textbook / Paste a paragraph | Textbook \u00B7 Biology |
+| 7 | Geography | Geography | Textbook / Paste a paragraph | Textbook \u00B7 Geography |
+| 8 | History | History | Textbook / Paste a paragraph | Textbook \u00B7 History |
+| 9 | Economics | Economics | Textbook / Paste a paragraph | Textbook \u00B7 Economics |
+| 10 | Pipeline | Study Pipeline | Input to revision plan | Build \u00B7 AI flow |
+| 11 | Roadmap | 14-Day Roadmap | Day 1 / Day 14 | Plan \u00B7 14 days |
+
+### Detail copy per tape
+Each tape has: kicker, full title, facts line, summary, rows (label + text), credit (italic), CTA (label + target tape).
+
+**0 Overview.** Kicker "Event overview". Title "North Bengal AI Hackathon 2026". Facts "4 problem statements / 3 video demos / 1 live quiz". Summary "Four problem statements, each with something to build and something to show on stage." Rows: Organiser = the organiser; In association with = Flutter Siliguri; Problems = "Money, study, misinformation, food and hangouts."; Demo formats = "Three 15-second AI videos and one live three-question quiz." Credit "From the official problem statements flyer." CTA "See the problems" to tape 1.
+
+**1 Pocket-Money Roaster.** Kicker "Problem statement 01". Facts "PS 01 / Chatbot / 15-second reel". Summary (the problem): "Teens often spend money impulsively at the canteen or on snacks. Build a fun tool to help them track their spending and save money." Rows: What to build = "A chatbot where you type what you spent (e.g., \u20B9100), and it \u201Croasts\u201D you in a funny Hinglish/Bengali style and gives 1 realistic saving tip." Demo idea = "Create a 15-second AI reel showing a dramatic \u201CBefore vs. After\u201D wallet reaction to play during your 60-second stage demo." Credit as tape 0. CTA "Next problem" to 2.
+
+**2 Textbook Helper.** Kicker "Problem statement 02". Facts "PS 02 / Web app / Live quiz". Summary "Textbook paragraphs (Class 11\u201312 History, Economics, or Biology) can be long and boring to memorise." Rows: What to build = "A one-page web app where you paste a paragraph, and the AI generates a 4-line rap and a 3-bullet cheat sheet (quick notes)." Demo idea = "Include a live 3-question quiz on the same page so judges can test their memory on stage." Chosen for = "LearnMate AI, the build planned in this archive." CTA "See the LearnMate build" to 5.
+
+**3 WhatsApp Quiz.** Kicker "Problem statement 03". Facts "PS 03 / Web quiz / 15-second video". Summary "Students and parents often get fake exam-leak messages, scam links, and AI-generated misinformation on WhatsApp." Rows: What to build = "A 5-question interactive web quiz where players guess whether a viral WhatsApp forward or image is real or fake." Demo idea = "Create a quick 15-second Bollywood-style detective video warning people not to believe or share fake viral news." CTA "Next problem" to 4.
+
+**4 Weekend Hangout Picker.** Kicker "Problem statement 04". Facts "PS 04 / Web app / 15-second reel". Summary "Students in Siliguri often struggle to decide where to hang out or eat, especially when they only have \u20B9100 in their pocket." Rows: What to build = "A one-page app where you pick your mood (stressed, rainy day, broke) and budget (\u20B950 / \u20B9200) to get a local food or hangout recommendation." Demo idea = "Create a 15-second AI foodie reel showcasing the #1 recommended spot." CTA "See what gets built" to 5.
+
+**5 LearnMate AI.** Kicker "Build plan". Facts "Class 6\u201312 / English first / Guest and student modes". Summary "A personal AI teacher that turns a pasted textbook paragraph into a rap, a cheat sheet and a quiz, then points out what to revise." Rows: Must ship = "Four-line rap, three-bullet cheat sheet and a live three-question quiz, all from the pasted paragraph."; Study extras = "Keywords, simplified explanation, definitions and memory tricks that keep the textbook\u2019s own terms."; Teacher and quiz = "Beginner-friendly explanations, follow-up questions, answer evaluation and weak-topic detection."; Made for = "Class 6\u201312 students on any board, in guest mode or with a saved account. English first; Hindi and Bengali are to be researched."; Textbooks = "Biology, Geography, History and Economics." Credit "Structured from the Master Deep Research prompt." CTA "Browse the textbooks" to 6.
+
+**6 to 9 Textbooks** (all share kicker "Textbook", facts "Class 11\u201312 / English / Rap, cheat sheet, quiz", credit "Sample topics are illustrative. Paste your own textbook paragraph.").
+
+| # | Summary | Sample topics | Rap angle | Cheat sheet |
+|---|---|---|---|---|
+| 6 Biology | Processes and definitions that students have to recall in the right order. | Photosynthesis, cell division, human digestion. | One process step per line, in textbook order. | Definition, key stages, one exam keyword. |
+| 7 Geography | Places, features and causes, where the exact names matter. | Monsoon, rivers and drainage, soil types. | Cause, place and effect in four lines. | Key feature, where it occurs, why it matters. |
+| 8 History | Events, dates and causes that are easy to mix up. | A revolution, a treaty, a reform movement. | Who, when, why and what changed. | Date, cause, result. |
+| 9 Economics | Definitions and relationships that feel abstract until they follow a pattern. | Demand and supply, inflation, money and banking. | Term, meaning, example and effect. | Definition, relationship, real-life example. |
+
+Every textbook has four rows in this order: **Sample topics**, **Rap angle**, **Cheat sheet**, **Quiz** (Quiz text for all four: "Three questions built only from the pasted paragraph."). CTAs: Biology "Next textbook" to 7, Geography to 8, History to 9, Economics "See the study pipeline" to 10.
+
+**10 Study Pipeline.** Kicker "How it works". Facts "Rap 4 lines / Cheat sheet 3 bullets / Quiz 3 questions". Summary "Every answer is checked against the pasted paragraph before the student sees it." Rows: Check = "Input validation, text analysis, keyword and concept extraction."; Generate = "Rap, cheat sheet, simplified explanation, memory tricks and quiz."; Verify = "Output validation against the source text. No silent invention of textbook facts."; Assess = "Quiz, answer evaluation, performance analysis."; Revise = "Personalised revision recommendations." Credit "Workflow proposed in the prompt; the research should validate it." CTA "See the roadmap" to 11.
+
+**11 14-Day Roadmap.** Kicker "Development plan". Facts "14 days / 4 phases". Summary "Fourteen working days from research to the final presentation. Adjust it once the research shows the real effort." Rows: Days 1\u20133 = "Research and architecture, project setup, textbook input screen."; Days 4\u20137 = "AI integration, rap and cheat sheet, explanation and keywords, quiz and answer evaluation."; Days 8\u201310 = "Sign-in and database, student dashboard, personalised revision."; Days 11\u201314 = "UI polish, testing and debugging, deployment, presentation prep." Credit "Schedule from the Master Deep Research prompt." CTA "Back to the overview" to 0.
+
+## 9. Tape art system (all inline SVG generated in JS)
+
+Two generators take one item and return SVG markup. SVG text uses classes `.t-d` (Display 700) and `.t-u` (Sans 600). Both SVGs use preserveAspectRatio="none".
+
+### Palettes (bg / fg / a / b)
+
+| # | bg | fg | a | b |
+|---|---|---|---|---|
+| 0 Overview | cobalt | cream | vermilion | yellow |
+| 1 PS 01 | paper | ink | vermilion | cobalt |
+| 2 PS 02 | vermilion | cream | ink | yellow |
+| 3 PS 03 | ink | cream | vermilion | yellow |
+| 4 PS 04 | yellow | ink | vermilion | cobalt |
+| 5 LearnMate | paper | cobalt | vermilion | ink |
+| 6 Biology | moss | cream | yellow | ink |
+| 7 Geography | sand | ink | cobalt | vermilion |
+| 8 History | navy | cream | yellow | vermilion |
+| 9 Economics | burnt | cream | yellow | ink |
+| 10 Pipeline | cream | ink | cobalt | vermilion |
+| 11 Roadmap | ink | cream | yellow | vermilion |
+
+### Cover (viewBox 474 x 900, ratio about 1:1.9)
+- Fill bg. Inner border: rect x14 y14 w446 h872, no fill, stroke fg opacity .45, width 1.5.
+- Top line: centred x237 y54, size 13, letter-spacing 3.2, fg. Text "INSPIRIA \u00D7 FLUTTER SILIGURI" on tape 0, "NORTH BENGAL AI HACKATHON 2026" on all others.
+- Title lines (Display 700, centred x237, fg): baseline y = 150 + k*90; font size = min(96, 410 / (letters * .56)).
+- Art centre y = ((150 + (lines-1)*90 + 14) + 770) / 2; the art group is translate(237, that y), roughly 300 units wide and tall.
+- Bottom: filled fg rect x36 y806 w104 h48 with the badge in Display 26 in bg, centred at x88 y840. Beside it at x156 y837, size 15, letter-spacing 3, fg: the kind text.
+
+| # | Title lines | Badge | Kind text |
+|---|---|---|---|
+| 0 | AI / HACKATHON / 2026 | INFO | EVENT OVERVIEW |
+| 1 | POCKET-MONEY / ROASTER | PS 01 | PROBLEM STATEMENT |
+| 2 | TEXTBOOK / HELPER | PS 02 | PROBLEM STATEMENT |
+| 3 | WHATSAPP / QUIZ | PS 03 | PROBLEM STATEMENT |
+| 4 | WEEKEND / HANGOUT / PICKER | PS 04 | PROBLEM STATEMENT |
+| 5 | LEARNMATE / AI | BUILD | BUILD PLAN |
+| 6 | BIOLOGY / TEXTBOOK | BOOK | CLASS 11\u201312 |
+| 7 | GEOGRAPHY / TEXTBOOK | BOOK | CLASS 11\u201312 |
+| 8 | HISTORY / TEXTBOOK | BOOK | CLASS 11\u201312 |
+| 9 | ECONOMICS / TEXTBOOK | BOOK | CLASS 11\u201312 |
+| 10 | STUDY / PIPELINE | FLOW | AI FLOW |
+| 11 | 14-DAY / ROADMAP | PLAN | PLAN |
+
+### Spine (viewBox 142 x 840)
+- Fill bg; inner border rect x8 y8 w126 h824, stroke fg opacity .4, width 2.
+- Top mark: circle (71,66) r30 fill a, with a Display 28 centred label in bg at y76. Marks: 00, 01, 02, 03, 04, LM, BI, GE, HI, EC, AI, 14.
+- Title: Display, `translate(71 130) rotate(90)`, dominant-baseline central, size min(60, 500 / (letters * .56)), fg. Spine titles: AI HACKATHON 2026, POCKET-MONEY ROASTER, TEXTBOOK HELPER, WHATSAPP QUIZ, WEEKEND HANGOUT PICKER, LEARNMATE AI, BIOLOGY, GEOGRAPHY, HISTORY, ECONOMICS, STUDY PIPELINE, 14-DAY ROADMAP.
+- Label "NBAH 2026": Sans, `translate(71 604) rotate(90)`, size 17, letter-spacing 5, fg opacity .85.
+- Bottom box: rect x35 y752 w72 h52, no fill, stroke fg 3, with the badge in Display 24 at x71 y788.
+
+### Cover illustrations (coordinates relative to the art centre)
+Helpers: `containers(x,y,w,h,fill,tick)` = a rect plus 6 vertical tick lines at x + k*w/7 (k=1..6), from y+8 to y+h-8, stroke tick width 3, opacity .55. `flame(x,y,s,fill)` = path `M0 -60C34 -26 42 4 0 34C-42 4 -34 -26 0 -60Z` translated and scaled. `star(x,y,r,fill)` = four-point star `M0 -r Q0 0 r 0 Q0 0 0 r Q0 0 -r 0 Q0 0 0 -r Z`.
+
+0. **Overview**: three stacked freight containers: (-130,-120,170,80) fill a; (-40,-30,170,80) fill fg; (-130,60,170,80) fill a; ticks in bg. A baseline `M-150 166H150` stroke b, width 6.
+1. **PS 01**: a coin, circle (0,40) r100 fill b, with a dashed ring r80 (stroke bg, 3, dash 6 7) and a hand-drawn rupee sign (path `M-34 4H-6C30 4 30 54 -8 54H-34L22 104M-34 30H34`, stroke bg, width 13, round caps and joins, no font glyph). Three flames in a: (-54,-84,.62), (0,-110,1), (54,-84,.62).
+2. **PS 02**: an open book. Pages `M-135 -70L0 -46V104L-135 80Z` and its mirror, fill fg; spine line `M0 -46V104` stroke a width 4. Left page: 4 slanted rap lines from (-112, y+4) to (-20, y+20) with y = -44 + k*28, stroke a width 5, round. Right page: 3 bullets (dot r5 at x30, line from x46 to x112) at y = -34 + k*36. Above the book, four equalizer bars (width 26, centred x -66, -22, 22, 66, heights 40, 80, 60, 100, bottoms at y -90) fill a.
+3. **PS 03**: a rounded speech bubble (path `M-100 -110H100A40 40 0 0 1 140 -70V30A40 40 0 0 1 100 70H-30L-90 128V70H-100A40 40 0 0 1 -140 30V-70A40 40 0 0 1 -100 -110Z`) fill fg, with a Display 150 "?" in bg at (0,30). Below, a boxed "REAL" chip (x-140 y152 w130 h48, stroke fg 3) and a filled "FAKE" chip (x10 y152 w130 h48, fill a), labels Sans 22, letter-spacing 3.
+4. **PS 04**: a map pin in b, `translate(0 -24) scale(.82)` of path `M0 170C-96 56 -118 22 -118 -26A118 118 0 1 1 118 -26C118 22 96 56 0 170Z` with a bg hole circle (0,-26) r48. Below, two pills (rx 23, w112, h46, fill fg) at x-128 and x16, y128, with "\u20B950" and "\u20B9200" in Sans 22, fill bg.
+5. **LearnMate**: a graduation cap: diamond `M0 -92L142 -30L0 32L-142 -30Z` and base `M-82 8V66C-40 104 40 104 82 66V8L0 44Z` fill fg; tassel `M142 -30V54` stroke a width 7 ending in a circle (142,62) r11 fill a. Three stars in a at (72,-142,34), (-92,-130,20), (-30,-170,12).
+6. **Biology**: a leaf, path `M0 -150C110 -110 130 20 0 130C-130 20 -110 -110 0 -150Z` fill fg; midrib `M0 -120V150` stroke b width 6; four vein pairs, each `M0 y L w y-30` and mirrored, at (y,w) = (-60,50), (-10,62), (40,58), (90,40), stroke b width 4, round caps. A sun: circle (105,-150) r28 fill a.
+7. **Geography**: a globe, circle (0,-30) r105 fill a; meridians as ellipses centred (0,-30) with rx 45 and rx 90, ry 105, stroke bg width 3, no fill; parallels `M-95 -85H95M-105 -30H105M-95 25H95` stroke bg width 3. In front, mountains `M-140 160L-70 70L-20 130L50 40L140 160Z` fill b.
+8. **History**: a temple front: pediment `M-130 -60L0 -140L130 -60Z` fill fg; entablature rect (-130,-60,260,20) fill fg; four columns, width 28, height 150, x = -104, -44, 16, 76, y = -36, fill fg; a base rect (-140,114,280,22) fill a; a circle (0,-88) r14 fill a in the pediment.
+9. **Economics**: four rising bars, width 40, x = -105, -45, 15, 75, heights 60, 100, 150, 210, bottoms at y130, fill fg except the last in a. A trend line `M-120 40L-40 -20L10 10L120 -110` stroke b width 8, round, no fill, ending in an arrowhead triangle `M126 -118L92 -112L116 -86Z` fill b. Baseline `M-130 130H130` stroke fg width 4.
+10. **Pipeline**: five nodes at (-88,-120), (88,-60), (-88,0), (88,60), (-88,120) joined by one polyline (stroke fg width 6). Each node: circle r28 (fill a for even indexes, b for odd) with a bg centre dot r9.
+11. **Roadmap**: 14 dots, r15, in two rows of 7: cx = -120 + (i mod 7)*40, cy = -34 + floor(i / 7)*58. Days 1\u20133 fill fg, days 4\u20137 fill a, days 8\u201310 fill b, days 11\u201314 outlined in fg (width 3). A ruler below at y100 from x-130 to x130 with a tick every 20 units (16 tall at the ends of each week, 9 otherwise), stroke fg width 3. Label "DAY 1  TO  DAY 14" Sans 15, letter-spacing 5, centred at y150.
+
+## 10. Arc geometry
+
+Render the 12 tapes in 3 copies (36 tapes, virtual index v = copy*12 + i). Start with s = T = 12 (tape 0 centred). Keep s inside one loop by shifting s, T (and the drag origin) by 12 whenever s leaves [12, 24].
+
+Measure H with a hidden probe of height var(--H). Then:
+- ws = H*142/840, d = H*474/900, gap = H*.035, U = H*1.3 (H*1.05 below 768px), P = 1400.
+
+Functions:
+- rel(v,s) = ((v - s + 18) mod 36) - 18.
+- F(r) = r*(ws+gap) + (d - ws + 1.4*gap)*B(r), with B(r) = (r + sin(pi*r)/pi)/2 for |r| < 1, else sign(r)*.5.
+- scl(u) = 1 / (1 + (|u|/U)^1.6).
+- Screen x is the integral of scl. Precompute XS by stepping u from 0 to 3U in 2px steps, adding 2/(1+(u/U)^1.6) at the step midpoint. xsc(u) = sign(u)*XS[|u|/2], with linear interpolation.
+
+Per tape every frame:
+- o = smoothstep(max(0, 1 - |r|)); u = F(r). If |u| > 1.95U, display none.
+- sc = scl(u), k = 1/sc.
+- z = P*(1-k) + o*H*.1; x = xsc(u)*k; y = (H*.5*(1-sc)*.42 + o*H*.012 - lift*H*.05)*k.
+- rotateY = sign(u)*min(1,|u|/U)*26deg*(1-o) - 90deg*o + tiltY*o; rotateX = tiltX*o.
+- transform: translate3d(x,y,z) rotateX() rotateY(); z-index round(3000+z).
+- Spine --shade = min(.6, o*.55 + (1-sc)*.32). Cover --shade = (1-o)*.82.
+- Hover lift: a hovered tape with |r| > .5 eases lift to 1 at `1 - e^(-12dt)`.
+
+## 11. Motion and input
+
+- Spring: s += (T - s)*(1 - e^(-k*dt)), k = 5.2 (18 while dragging), dt capped at 50ms.
+- Active tape = round(s) mod 12. When it changes, swap the caption (section 12) with dir = sign(T - s), and highlight its ruler label.
+- Ruler dot: interpolate its position (index/11) between the tapes at floor(s) and floor(s)+1; at the 11 to 0 wrap jump at the halfway point. Ease at `1 - e^(-14dt)`; jump directly if more than .4 away.
+- Cover tilt: the pointer is "on the cover" when within .55d of screen centre horizontally and .55H of shelf centre vertically, the shelf is settled (|T - s| < .3) and the detail is closed. On the cover: tiltY -> (mx - W/2)/(.55d)*8deg, tiltX -> -(my - cy)/(H/2)*5deg. Elsewhere: tiltY -> (mx - W/2)/W*4deg, tiltX -> 0. Ease at `1 - e^(-7dt)`.
+- Click a tape: the active one opens the detail; any other glides to round(T) + r. Clicks right after a drag are ignored.
+- Drag (pointer events on the shelf): once moved more than 5px, T = T0 - dx/(ws+gap). On release snap to the nearest integer.
+- Wheel: T += delta/(ws+gap)*.5 (larger axis), snap after 160ms idle. Ignored while the detail is open.
+- Keys: arrows step 1, Enter opens the detail (when nothing is focused), Escape closes it.
+- Top-bar buttons, ruler clicks and detail CTAs go to a tape by the shortest way round.
+
+## 12. Caption swap (mask slide)
+
+Append a new span over the old one inside each mask. New span: translateY(dir*105%) to 0. Old spans: from their current transform to translateY(-dir*105%), then removed. 650ms, var(--ease), fill both. No opacity.
+
+## 13. Detail sheet
+
+A fixed full-screen `.detail` in --sheet (z 60), `hidden` until opened, ink text, grid of two columns with a 4vw gap and padding 110px 6vw 56px 7vw.
+- Close button top-left (boxed .lbl "CLOSE", 30px tall). Brand top-right in cobalt: "NORTH BENGAL AI HACKATHON 2026".
+- Left column (max 520px, vertically centred, 18px gap, scrolls internally if tall). Every line sits in its own overflow mask:
+  1. Kicker (.lbl, cobalt).
+  2. Title: Display 700, clamp(44px,5.2vw,80px), line-height 1, uppercase, cobalt, text-wrap balance.
+  3. Facts (.lbl, grey #6D6A63).
+  4. Summary: Serif 17px/1.5, max 42ch.
+  5. Rows: a definition list; each row has a 116px label column (Sans 600 10px, uppercase, cobalt) and text (Sans 500 14px/1.42), with a 1px rgba(20,20,20,.18) top border and 10px padding.
+  6. Credit: italic Serif 15px, grey.
+  7. CTA button: 44px tall, 1px cobalt border, cobalt label, a mirrored arrow; hover fills cobalt.
+- Right column: a poster SVG (viewBox 474 x 900, height min(100%,78vh)) containing the same cover art as the tape cover (reuse the cover generator).
+  - The art is masked by 7 white circles in a group with an ink filter: feTurbulence fractalNoise, baseFrequency .011, 3 octaves, seed 7, into feDisplacementMap scale 120 (R and G channels). Use filterUnits userSpaceOnUse with x=-80 y=-80 width=634 height=1060 so the displaced edges stay ragged without clipping.
+  - Circles (cx, cy, delay ms): (150,330,0), (340,600,120), (250,120,220), (90,760,300), (400,250,360), (260,860,420), (230,470,180).
+
+Open:
+1. Snap T, fill the texts, put the cover art into the poster, set all radii to 0.
+2. Read the active cover face's getBoundingClientRect.
+3. Animate the sheet's clip-path from `inset(top right bottom left round 3px)` (the cover rectangle) to `inset(0 round 0)` over 1050ms, `cubic-bezier(.76,0,.18,1)`.
+4. Text lines rise from translateY(110%) over 900ms, delay 620 + i*75 ms.
+5. From 520ms, each circle grows from 0 to r 720 over 1250ms (ease-out cubic) after its own delay.
+
+Close: reverse the clip to the current cover rectangle over 850ms, then hide the sheet and cancel its animations. A CTA closes the sheet first, then glides to its target tape.
+
+## 14. Phones (max-width 767px)
+
+- --H: min(68vw,40svh); --cy: 43%.
+- Top bar 60px plus inset, 16px padding; the nav and the "2026" part of the brand are hidden.
+- Halftone words 22vw, opacity .8. Caption title 27px.
+- Arrows move to bottom 118px plus inset, at the screen edges.
+- Ruler: sides 16px, bottom 54px plus inset; hide every other label.
+- Footer sides 16px, bottom 20px plus inset.
+- Detail: one scrolling column, poster first at 46svh, title 42px, row label column 96px, brand hidden.
+- No custom cursor; finger drag scrubs the shelf.
+
+## 15. Reduced motion
+
+The spring and lift are instant, captions swap without sliding, the sheet and text animations last 1ms, the ink starts 5s in the past, and the fallback train does not scroll.
+
+## 16. Do not
+
+- Do not use image files or external images for the tapes.
+- Do not add scroll, extra sections, forms, or buttons beyond those listed.
+- Do not animate the video with CSS.
+- Do not invent syllabus details: textbook sample topics are illustrative and the page says so.
+- Do not use em-dash asides or filler marketing copy; use the copy above.
+
+## 17. Acceptance checks
+
+- Opens on the Overview tape, centred and turned to show its cover; the caption, ruler dot and label agree.
+- Drag, wheel, arrows, keys, ruler and top-bar buttons all move the shelf; it always snaps to a whole tape.
+- The shelf loops forever in both directions with no pop.
+- Clicking the centred cover grows a paper sheet out of it; the poster inks in; Escape or Close reverses it.
+- All 12 tapes show their own cover, spine and detail copy; Biology, Geography, History and Economics are tapes 6 to 9 in that order.
+- Works at 390px width with no horizontal scroll, and with the video blocked (fallback train shows).
+- No console errors.

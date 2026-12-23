@@ -1,0 +1,6 @@
+{
+  "name": "Enchanted Learning Library",
+  "description": "An interactive 3D magical storybook library that transforms Class 11–12 textbook paragraphs into concise exam notes, cheat sheets, educational raps, 3D flashcards, and semantically graded quizzes with Gemini AI and Firebase.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

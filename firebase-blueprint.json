@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile stored under their own UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student display name.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Student email address (PII, owner-only).",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar URL from Google Sign-In.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "A saved AI topic/doubt learning session belonging to a single student.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable UID of the owning student.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "description": "Concise lesson title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "studentDoubt": {
+          "type": "string",
+          "description": "Student topic query or doubt.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "subject": {
+          "type": "string",
+          "description": "Textbook subject name.",
+          "enum": [
+            "History",
+            "Economics",
+            "Biology",
+            "Physics",
+            "Chemistry",
+            "Mathematics",
+            "Geography",
+            "Computer Science",
+            "Political Science",
+            "Sociology",
+            "Business Studies",
+            "English"
+          ]
+        },
+        "classLevel": {
+          "type": "string",
+          "description": "Target academic class level.",
+          "enum": [
+            "Class 5",
+            "Class 6",
+            "Class 7",
+            "Class 8",
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "Concise direct summary answering the doubt.",
+          "maxLength": 2000
+        },
+        "explanationSteps": {
+          "type": "array",
+          "description": "Logical step-by-step explanation items."
+        },
+        "keyTerms": {
+          "type": "array",
+          "description": "Important academic terms and short definitions."
+        },
+        "analogy": {
+          "type": "string",
+          "description": "Illustrative everyday analogy."
+        },
+        "realWorldExample": {
+          "type": "string",
+          "description": "Concrete real-world application."
+        },
+        "keyTakeaways": {
+          "type": "array",
+          "description": "Exactly 3 high-yield takeaways."
+        },
+        "videoPlan": {
+          "type": "object",
+          "description": "Scene-by-scene animated explainer storyboard and narration."
+        },
+        "videoJob": {
+          "type": "object",
+          "description": "Optional backend video job metadata."
+        },
+        "videoWatched": {
+          "type": "boolean",
+          "description": "Whether the student watched the animated explainer."
+        },
+        "flashcards": {
+          "type": "array",
+          "description": "4 to 10 interactive question-answer flashcards."
+        },
+        "quiz": {
+          "type": "array",
+          "description": "Exactly 3 quiz questions."
+        },
+        "lastQuizScore": {
+          "type": "number",
+          "description": "Most recent quiz score from 0 to 3."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "topic",
+        "studentDoubt",
+        "subject",
+        "classLevel",
+        "summary",
+        "explanationSteps",
+        "keyTerms",
+        "keyTakeaways",
+        "videoPlan",
+        "flashcards",
+        "quiz",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only private profile document for each authenticated student."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Owner-only saved topic/doubt learning sessions containing explanations, video storyboards, flashcards, and quiz scores."
+    }
+  }
+}
